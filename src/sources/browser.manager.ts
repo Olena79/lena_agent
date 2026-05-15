@@ -6,8 +6,14 @@ export async function getBrowser(): Promise<Browser> {
   if (!browser || !browser.isConnected()) {
     // BROWSER_HEADLESS=false lets you watch scraping locally; default is true for cloud
     const headless = process.env.BROWSER_HEADLESS !== 'false';
+
+    // PLAYWRIGHT_CHROMIUM_PATH lets Render (or any cloud) override the binary location.
+    // When unset, Playwright resolves the path automatically from its own cache.
+    const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
+
     browser = await chromium.launch({
       headless,
+      executablePath,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
