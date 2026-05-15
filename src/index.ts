@@ -14,7 +14,7 @@ import { TelegramChannelsSource } from './sources/telegram-channels.source.js';
 // Render requires the process to bind a port — otherwise the deploy is marked failed.
 // The server starts immediately so the port is open before any async init runs.
 
-const PORT = parseInt(process.env.PORT ?? '3000', 10);
+const PORT = process.env.PORT || 3000;
 
 const healthServer = createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/health') {
@@ -27,8 +27,9 @@ const healthServer = createServer((req, res) => {
   }
 });
 
-healthServer.listen(PORT, () => {
-  console.log(`[Health] Listening on port ${PORT}`);
+healthServer.listen(Number(PORT), '0.0.0.0', () => {
+  console.log(`Server is running on port ${PORT}`);
+  console.log(`[Health] /health endpoint ready`);
 });
 
 // ─── Graceful shutdown ─────────────────────────────────────────────────────────
