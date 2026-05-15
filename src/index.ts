@@ -17,10 +17,11 @@ import { TelegramChannelsSource } from './sources/telegram-channels.source.js';
 const PORT = process.env.PORT || 3000;
 
 const healthServer = createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/health') {
+  if ((req.method === 'GET' || req.method === 'HEAD') && req.url === '/health') {
     const body = JSON.stringify({ status: 'alive', uptime: Math.floor(process.uptime()) });
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(body);
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) });
+    // HEAD must not send a body, but headers must match GET
+    res.end(req.method === 'HEAD' ? undefined : body);
   } else {
     res.writeHead(404);
     res.end();
