@@ -1,0 +1,70 @@
+import 'dotenv/config';
+import { createServer } from 'node:http';
+import { connectDB } from './services/db.service.js';
+import { initAI } from './services/ai.service.js';
+import { initTelegram, stopBot } from './services/telegram.service.js';
+import { registerSource, closeScraper } from './services/scraper.service.js';
+import { startScanner } from './services/scanner.service.js';
+import { HubstaffSource } from './sources/hubstaff.source.js';
+import { DjinniSource } from './sources/djinni.source.js';
+import { WeWorkRemotelySource } from './sources/weworkremotely.source.js';
+import { TelegramChannelsSource } from './sources/telegram-channels.source.js';
+
+// ─── Health-check server ───────────────────────────────────────────────────────
+// Render requires the process to bind a port — otherwise the deploy is marked failed.
+// The server starts immediately so the port is open before any async init runs.
+
+const PORT = parseInt(process.env.PORT ?? '3000', 10);
+
+const healthServer = createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/health') {
+    const body = JSON.stringify({ status: 'alive', uptime: Math.floor(process.uptime()) });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(body);
+  } else {
+    res.writeHead(404);
+    res.end();
+  }
+});
+
+healthServer.listen(PORT, () => {
+  console.log(`[Health] Listening on port ${PORT}`);
+});
+
+// ─── Graceful shutdown ─────────────────────────────────────────────────────────
+
+async function shutdown(signal: string): Promise<void> {
+  console.log(`\n[Agent] Received ${signal} — shutting down…`);
+  stopBot(signal);
+  await closeScraper();
+  healthServer.close();
+  process.exit(0);
+}
+
+// ─── Main startup ──────────────────────────────────────────────────────────────
+
+async function main(): Promise<void> {
+  console.log("[Agent] Starting Lena's Freelance Agent…");
+
+  await connectDB();
+  initAI();
+  initTelegram();
+
+  // Telegram first — highest priority source
+  registerSource(new TelegramChannelsSource());
+  registerSource(new HubstaffSource());
+  registerSource(new DjinniSource());
+  registerSource(new WeWorkRemotelySource());
+
+  startScanner();
+
+  process.once('SIGINT',  () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+
+  console.log('[Agent] All services up. Watching for gigs…');
+}
+
+main().catch((error) => {
+  console.error('[Agent] Fatal startup error:', error);
+  process.exit(1);
+});
