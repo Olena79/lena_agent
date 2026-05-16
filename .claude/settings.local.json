@@ -4,7 +4,10 @@
       "Bash(mkdir -p \"c:/Users/foksy/Desktop/work/Lena_agent/src/services\" \"c:/Users/foksy/Desktop/work/Lena_agent/src/config\")",
       "Bash(npm run *)",
       "Bash(npm install *)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\foksy\\\\Desktop\\\\work\\\\Lena_agent\" -Recurse -Force)",
+      "Bash(Select-Object FullName, PSIsContainer)",
+      "Bash(Sort-Object FullName)"
     ],
     "additionalDirectories": [
       "c:\\Users\\foksy\\Desktop\\work\\Lena_agent\\src"

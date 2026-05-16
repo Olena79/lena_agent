@@ -9,6 +9,9 @@ import { HubstaffSource } from './sources/hubstaff.source.js';
 import { DjinniSource } from './sources/djinni.source.js';
 import { WeWorkRemotelySource } from './sources/weworkremotely.source.js';
 import { TelegramChannelsSource } from './sources/telegram-channels.source.js';
+import { DiceSource } from './sources/dice.source.js';
+import { ReedSource } from './sources/reed.source.js';
+import { EuStartupsSource } from './sources/eu-startups.source.js';
 
 // ─── Health-check server ───────────────────────────────────────────────────────
 // Render requires the process to bind a port — otherwise the deploy is marked failed.
@@ -54,9 +57,15 @@ async function main(): Promise<void> {
 
   // Telegram first — highest priority source
   registerSource(new TelegramChannelsSource());
-  registerSource(new HubstaffSource());
+  // Ukrainian / CIS platforms
   registerSource(new DjinniSource());
+  // Global browser-based platforms
+  registerSource(new HubstaffSource());
   registerSource(new WeWorkRemotelySource());
+  registerSource(new EuStartupsSource());
+  // RSS-based international platforms
+  registerSource(new DiceSource());
+  registerSource(new ReedSource());
 
   startScanner();
 

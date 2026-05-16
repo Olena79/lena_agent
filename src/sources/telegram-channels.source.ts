@@ -12,6 +12,7 @@ const { StringSession } = _require('telegram/sessions') as { StringSession: new 
 // Add channels in .env without touching code: TELEGRAM_CHANNELS=@my_channel,@other
 
 const BUILT_IN_CHANNELS: string[] = [
+  // ── Ukrainian / CIS ──────────────────────────────────────────────────────────
   '@javascript_jobs',
   '@javascript_jobs_feed',
   '@react_jobs_ukraine',
@@ -24,6 +25,15 @@ const BUILT_IN_CHANNELS: string[] = [
   '@hiring_it_ukraine',
   '@freelancehunt_jobs',
   '@djinni_jobs',
+  // ── International / English ──────────────────────────────────────────────────
+  '@web3jobs',           // Web3 & blockchain job posts
+  '@remotejobs_io',      // Remote OK & global remote jobs
+  '@reactjobboard',      // React-specific international board
+  '@freelance_choice',   // Freelance projects & gigs (international)
+  '@dev_jobs_english',   // English-language dev jobs feed
+  '@nodejs_jobs_global', // Node.js / backend remote posts
+  '@frontend_jobs_global', // Frontend remote job posts
+  '@it_jobs_world',      // Broad IT jobs — global
 ];
 
 // ─── Keyword filter ────────────────────────────────────────────────────────────
@@ -31,17 +41,27 @@ const BUILT_IN_CHANNELS: string[] = [
 // AT LEAST ONE job-signal word (or contain a currency + number like "$500").
 
 const TECH_KW = [
+  // Frameworks & runtimes
   'react', 'node.js', 'nodejs', 'node js', 'typescript', 'javascript',
-  'next.js', 'nextjs', 'mongo', 'mongodb', 'frontend', 'fullstack', 'full-stack',
+  'next.js', 'nextjs', 'mongo', 'mongodb', 'vue.js', 'vuejs', 'angular',
+  // Role labels (semantic core)
+  'frontend', 'front-end', 'fullstack', 'full-stack',
+  'javascript developer', 'typescript developer',
+  'web developer', 'frontend developer', 'fullstack developer',
+  'js developer', 'ts developer',
 ];
 
 const JOB_KW = [
-  // English
-  'freelance', 'remote', 'hiring', 'we are looking', 'looking for', 'seeking',
-  'budget', 'fixed price', 'hourly', 'per hour', 'contract', 'part-time', 'project',
+  // English — work type
+  'freelance', 'contract', 'project base', 'project-based', 'part-time',
+  'fixed price', 'hourly', 'per hour', 'short-term',
+  // English — hiring signals
+  'remote', 'hiring', 'we are looking', 'looking for', 'seeking',
+  'budget', 'open to work', 'job', 'vacancy', 'work', 'develop',
   // Ukrainian / Russian
   'фриланс', 'ищем', 'ищу', 'нужен', 'нужна', 'нужны', 'требуется', 'требуются',
   'бюджет', 'оплата', 'удалённо', 'вакансия', 'проект', 'разработчик',
+  'контракт', 'подработка', 'part time', 'часть времени',
 ];
 
 // A price pattern is a strong standalone signal — almost certainly a job post

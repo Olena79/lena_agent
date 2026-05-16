@@ -2,7 +2,7 @@ import { newStealthPage, randomDelay } from './browser.manager.js';
 import type { IJobSource, RawJob } from './source.interface.js';
 
 const BASE_URL = 'https://djinni.co/jobs/';
-const KEYWORDS = ['JavaScript', 'React', 'Node'] as const;
+const KEYWORDS = ['JavaScript', 'React', 'Node', 'TypeScript', 'Next.js', 'Frontend'] as const;
 
 function buildUrl(keyword: string): string {
   const p = new URLSearchParams({ primary_keyword: keyword });

@@ -10,6 +10,20 @@ import type { RawJob } from '../sources/source.interface.js';
 
 type JobResult = 'duplicate' | 'matched' | 'ignored';
 
+// Maps the raw source string to a human-readable platform + country label.
+function platformLabel(source: string): string {
+  if (source.startsWith('telegram:')) return `Telegram [${source.slice(9)}]`;
+  const map: Record<string, string> = {
+    djinni:         'Djinni [UA]',
+    dice:           'Dice [USA/Global]',
+    reed:           'Reed [UK]',
+    'eu-startups':  'EU-Startups [EU]',
+    hubstaff:       'Hubstaff [Global]',
+    weworkremotely: 'WeWorkRemotely [Global]',
+  };
+  return map[source] ?? `[${source}]`;
+}
+
 // ─── Pipeline ──────────────────────────────────────────────────────────────────
 
 async function processJob(raw: RawJob): Promise<JobResult> {
@@ -30,14 +44,16 @@ async function processJob(raw: RawJob): Promise<JobResult> {
     summary: reason,
   });
 
+  const platform = platformLabel(raw.source);
+
   if (isMatch) {
     const mongoId = String(created._id);
     await sendJobAlert({ title: raw.title, url: raw.url, budget, reason, mongoId, source: raw.source });
-    console.log(`[Scanner] ✓ Relevant: "${raw.title}" (${budget})`);
+    console.log(`[Scanner] ✓ Relevant: "${raw.title}" (${budget}) | ${platform}`);
     return 'matched';
   }
 
-  console.log(`[Scanner] ✗ Filtered out: "${raw.title}" — ${reason}`);
+  console.log(`[Scanner] ✗ Filtered out: "${raw.title}" — ${reason} | ${platform}`);
   return 'ignored';
 }
 
